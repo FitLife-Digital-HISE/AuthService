@@ -7,6 +7,7 @@ using System.Text;
 using AuthService.Models;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Diagnostics;
 using Microsoft.AspNetCore.Identity;
 
 namespace AuthService.Controllers;
@@ -46,6 +47,20 @@ public class AuthController : ControllerBase
             expires: DateTime.Now.AddYears(1),
             signingCredentials: credentials);
         return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+    
+    [HttpGet("version")]
+    public IActionResult GetVersion()
+    {
+        var version = FileVersionInfo
+            .GetVersionInfo(typeof(Program).Assembly.Location)
+            .ProductVersion;
+
+        return Ok(new
+        {
+            Service = "AuthService",
+            Version = version
+        });
     }
     
     [AllowAnonymous]
