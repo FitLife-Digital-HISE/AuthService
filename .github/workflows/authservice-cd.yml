@@ -1,0 +1,53 @@
+name: AuthService CD
+
+on:
+  workflow_run:
+    workflows: ["AuthService CI"]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  docker_image_pipeline:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    env:
+      DOCKER_USER: ${{ secrets.DOCKER_USER }}
+      IMAGE_NAME: auth-service
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Get semantic version
+        id: get-version
+        uses: kzrnm/get-net-sdk-project-versions-action@v2
+        with:
+          proj-path: AuthService.csproj
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USER }}
+          password: ${{ secrets.DOCKER_TOKEN }}
+
+      - name: Build Docker image
+        run: |
+          docker build . \
+            -t $DOCKER_USER/$IMAGE_NAME:${{ steps.get-version.outputs.informational-version }}
+
+      - name: Tag Docker image as latest
+        run: |
+          docker tag \
+            $DOCKER_USER/$IMAGE_NAME:${{ steps.get-version.outputs.informational-version }} \
+            $DOCKER_USER/$IMAGE_NAME:latest
+
+      - name: Push Docker images
+        run: |
+          docker push $DOCKER_USER/$IMAGE_NAME:${{ steps.get-version.outputs.informational-version }}
+          docker push $DOCKER_USER/$IMAGE_NAME:latest
