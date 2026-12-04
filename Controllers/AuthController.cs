@@ -74,12 +74,12 @@ public class AuthController : ControllerBase
             return Unauthorized();
         }
         
-        var user = await response.Content.ReadFromJsonAsync<UserDto>();
+        var user = await response.Content.ReadFromJsonAsync<User>();
         if (user == null)
         {
             return Unauthorized();
         }
-        var hasher = new PasswordHasher<UserDto>();
+        var hasher = new PasswordHasher<User>();
         var result = hasher.VerifyHashedPassword(user, user.PasswordHash, login.Password); //bruger aspnets egen password hash - kan være vi skal lave det om senere
         if (result == PasswordVerificationResult.Failed)
         {

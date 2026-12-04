@@ -1,6 +1,7 @@
-﻿namespace AuthService.Models;
+﻿
+namespace AuthService.Models;
 
-public class UserDto
+public class User
 {
     public string Username { get; set; } = string.Empty;
     public string PasswordHash { get; set; } = string.Empty;
