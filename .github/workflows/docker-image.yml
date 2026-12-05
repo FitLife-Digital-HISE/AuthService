@@ -20,7 +20,7 @@ jobs:
 
     env:
       DOCKER_USER: ${{ secrets.DOCKER_USER }}
-      IMAGE_NAME: class-service
+      IMAGE_NAME: auth-service
 
     steps:
       - name: Checkout
