@@ -1,0 +1,65 @@
+name: Build Docker Image
+
+on:
+  push:
+    branches: ["main", "develop"]
+
+  pull_request:
+    branches: ["main", "develop"]
+
+jobs:
+  docker_image_pipeline:
+    name: Build Docker image to Docker Hub
+    runs-on: ubuntu-latest
+
+    permissions:
+      packages: write
+      contents: read
+      attestations: write
+      id-token: write
+
+    env:
+      DOCKER_USER: ${{ secrets.DOCKER_USER }}
+      IMAGE_NAME: class-service
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install GitVersion
+        uses: gittools/actions/gitversion/setup@v5.0.0
+        with:
+          versionSpec: '7.0.x'
+
+      - name: Determine version
+        id: gitversion
+        uses: gittools/actions/gitversion/execute@v5.0.0
+
+      - name: Set image version
+        run: |
+          echo "IMAGE_VERSION=${{ steps.gitversion.outputs.semVer }}" >> $GITHUB_ENV
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USER }}
+          password: ${{ secrets.DOCKER_TOKEN }}
+
+      - name: Build the Docker image
+        run: |
+          docker build . \
+          -t ${DOCKER_USER}/${IMAGE_NAME}:${IMAGE_VERSION}
+
+      - name: Tag Docker image as latest
+        run: |
+          docker tag \
+            ${DOCKER_USER}/${IMAGE_NAME}:${IMAGE_VERSION} \
+            ${DOCKER_USER}/${IMAGE_NAME}:latest
+
+      - name: Push Docker image to Docker Hub
+        if: github.event_name == 'push'
+        run: |
+          docker push ${DOCKER_USER}/${IMAGE_NAME}:${IMAGE_VERSION}
+          docker push ${DOCKER_USER}/${IMAGE_NAME}:latest
