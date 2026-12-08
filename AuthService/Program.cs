@@ -5,10 +5,9 @@ using Microsoft.IdentityModel.Tokens;
 using NLog;
 using NLog.Web;
 
-var logger = NLog.LogManager.Setup().LoadConfigurationFromAppSettings()
-    .GetCurrentClassLogger();
+var logger = NLog.LogManager.Setup().LoadConfigurationFromAppSettings().GetCurrentClassLogger();
 
-logger.Debug("start AuthService");
+logger.Info("start AuthService");
 
 try
 {
