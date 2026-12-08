@@ -26,6 +26,11 @@ public class AuthController : ControllerBase
         _logger = logger;
         _httpClient = httpClient;
         
+        var hostName = System.Net.Dns.GetHostName();
+        var ips = System.Net.Dns.GetHostAddresses(hostName);
+        var _ipaddr = ips.First().MapToIPv4().ToString();
+        _logger.LogInformation(1, $"AuthService responding from {_ipaddr}");
+
     }
 
     private string GenerateJwtToken(string username, string role)
