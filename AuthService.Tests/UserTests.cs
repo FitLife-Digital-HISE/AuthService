@@ -1,26 +1,23 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Configuration;
-using Microsoft.AspNetCore.Identity;
-using Moq;
+﻿using System.Net;
 using AuthService.Controllers;
-using System.Net;
-using System.Net.Http.Json;
 using AuthService.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using Moq;
 
-
-
-namespace AuthServiceTests;
+namespace AuthService.Tests;
 
 [TestClass]
-public class LoginTests
+public class UserTests
 {
     private Mock<ILogger<AuthController>> _mockLogger;
     private Mock<IConfiguration> _mockConfig;
     private AuthController _controller;
 
-    private string username = "testuser";
-    private string password = "Password123";
+    private string _username = "testuser";
+    private string _password = "Password123";
 
     [TestInitialize]
     public void Setup()
@@ -52,10 +49,10 @@ public class LoginTests
             httpClient
         );
 
-        var login = new LoginModel
+        var login = new LoginRequest
         {
-            Username = username,
-            Password = password
+            Email = _username,
+            Password = _password
         };
 
         // Act
@@ -82,10 +79,10 @@ public class LoginTests
             httpClient
         );
 
-        var login = new LoginModel
+        var login = new LoginRequest
         {
-            Username = username,
-            Password = password
+            Email = _username,
+            Password = _password
         };
 
         // Act
@@ -101,9 +98,9 @@ public class LoginTests
         // Arrange
         var user = new User
         {
-            Username = username,
+            Email = _username,
             PasswordHash = new PasswordHasher<User>()
-                .HashPassword(null, password),
+                .HashPassword(null, _password),
             Role = "Member"
         };
 
@@ -116,9 +113,9 @@ public class LoginTests
             httpClient
         );
 
-        var login = new LoginModel
+        var login = new LoginRequest
         {
-            Username = username,
+            Email = _username,
             Password = "WrongPassword"
         };
 
@@ -135,9 +132,9 @@ public class LoginTests
         // Arrange
         var user = new User
         {
-            Username = username,
+            Email = _username,
             PasswordHash = new PasswordHasher<User>()
-                .HashPassword(null, password),
+                .HashPassword(null, _password),
             Role = "Member"
         };
 
@@ -150,10 +147,10 @@ public class LoginTests
             httpClient
         );
 
-        var login = new LoginModel
+        var login = new LoginRequest
         {
-            Username = username,
-            Password = password
+            Email = _username,
+            Password = _password
         };
 
         // Act

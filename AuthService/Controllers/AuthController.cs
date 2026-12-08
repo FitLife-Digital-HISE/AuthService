@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Identity;
 namespace AuthService.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
     private readonly ILogger<AuthController> _logger;
@@ -72,39 +72,39 @@ public class AuthController : ControllerBase
     
     [AllowAnonymous]
     [HttpPost("login")]
-    public async Task<IActionResult> Login([FromBody] LoginModel login)
+    public async Task<IActionResult> Login([FromBody] LoginRequest loginRequest)
     {
-        _logger.LogInformation("Login attempt for user: {Username}", login.Username);
+        _logger.LogInformation("Login attempt for user: {Email}", loginRequest.Email);
         
         var userServiceUrl = _config["UserService:BaseUrl"]; //den henter den adresse vi har puttet i appsettings
-        var response = await _httpClient.GetAsync($"{userServiceUrl}/api/User/{login.Username}"); // lav en get fra userservice som spørg om username
+        var response = await _httpClient.GetAsync($"{userServiceUrl}/api/User/{loginRequest.Email}"); // lav en get fra userservice som spørg om Email
         if (!response.IsSuccessStatusCode) 
         {
             _logger.LogWarning(
                 "User not found or UserService returned an unsuccessful response for:" +
-                " {Username}. StatusCode: {StatusCode}", login.Username, response.StatusCode);
+                " {Email}. StatusCode: {StatusCode}", loginRequest.Email, response.StatusCode);
             
             return Unauthorized();
         }
         
-        var user = await response.Content.ReadFromJsonAsync<User>();
+        User? user = await response.Content.ReadFromJsonAsync<User>();
         if (user == null)
         {
-            _logger.LogWarning("UserService returned null for user: {Username}", login.Username);
+            _logger.LogWarning("UserService returned null for user: {Email}", loginRequest.Email);
             
             return Unauthorized();
         }
         var hasher = new PasswordHasher<User>();
-        var result = hasher.VerifyHashedPassword(user, user.PasswordHash, login.Password); //bruger aspnets egen password hash - kan være vi skal lave det om senere
+        var result = hasher.VerifyHashedPassword(user, user.PasswordHash, loginRequest.Password); //bruger aspnets egen password hash - kan være vi skal lave det om senere
         if (result == PasswordVerificationResult.Failed)
         {
-            _logger.LogWarning("Invalid password for user: {Username}", login.Username);
+            _logger.LogWarning("Invalid password for user: {Email}", loginRequest.Email);
             
             return Unauthorized();
         }
-        var token = GenerateJwtToken(user.Username, user.Role);
+        var token = GenerateJwtToken(user.Email, user.Role);
         
-        _logger.LogInformation("Login successful for user: {Username}", login.Username);
+        _logger.LogInformation("Login successful for user: {Email}", loginRequest.Email);
         
         return Ok(new { token }); // her udesendes den string"token" som oprettes sammen med resspons 200
     }
