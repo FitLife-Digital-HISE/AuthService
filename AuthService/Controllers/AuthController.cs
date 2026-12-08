@@ -55,7 +55,9 @@ public class AuthController : ControllerBase
         var version = FileVersionInfo
             .GetVersionInfo(typeof(Program).Assembly.Location)
             .ProductVersion;
-
+        
+        _logger.LogInformation("AuthService version requested. Version: {Version}", version);
+       
         return Ok(new
         {
             Service = "AuthService",
@@ -67,25 +69,38 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginModel login)
     {
+        _logger.LogInformation("Login attempt for user: {Username}", login.Username);
+        
         var userServiceUrl = _config["UserService:BaseUrl"]; //den henter den adresse vi har puttet i appsettings
         var response = await _httpClient.GetAsync($"{userServiceUrl}/User/username/{login.Username}"); // lav en get fra userservice som spørg om username
         if (!response.IsSuccessStatusCode)
         {
+            _logger.LogWarning(
+                "User not found or UserService returned an unsuccessful response for:" +
+                " {Username}. StatusCode: {StatusCode}", login.Username, response.StatusCode);
+            
             return Unauthorized();
         }
         
         var user = await response.Content.ReadFromJsonAsync<User>();
         if (user == null)
         {
+            _logger.LogWarning("UserService returned null for user: {Username}", login.Username);
+            
             return Unauthorized();
         }
         var hasher = new PasswordHasher<User>();
         var result = hasher.VerifyHashedPassword(user, user.PasswordHash, login.Password); //bruger aspnets egen password hash - kan være vi skal lave det om senere
         if (result == PasswordVerificationResult.Failed)
         {
+            _logger.LogWarning("Invalid password for user: {Username}", login.Username);
+            
             return Unauthorized();
         }
         var token = GenerateJwtToken(user.Username, user.Role);
+        
+        _logger.LogInformation("Login successful for user: {Username}", login.Username);
+        
         return Ok(new { token }); // her udesendes den string"token" som oprettes sammen med resspons 200
     }
 
