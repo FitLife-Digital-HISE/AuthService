@@ -78,7 +78,7 @@ public class AuthController : ControllerBase
         
         var userServiceUrl = _config["UserService:BaseUrl"]; //den henter den adresse vi har puttet i appsettings
         var response = await _httpClient.GetAsync($"{userServiceUrl}/api/User/{login.Username}"); // lav en get fra userservice som spørg om username
-        if (!response.IsSuccessStatusCode)
+        if (!response.IsSuccessStatusCode) 
         {
             _logger.LogWarning(
                 "User not found or UserService returned an unsuccessful response for:" +
