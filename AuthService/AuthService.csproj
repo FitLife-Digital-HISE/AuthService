@@ -30,4 +30,10 @@
     <PackageReference Include="Scalar.AspNetCore" Version="3.4.0" />
   </ItemGroup>
 
+    <ItemGroup>
+        <None Update="NLog.config">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+
 </Project>
