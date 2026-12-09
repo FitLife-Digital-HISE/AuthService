@@ -1,0 +1,26 @@
+﻿@page "/login"
+@model AuthService.Pages.LoginModel
+@{
+    
+}
+
+<h1>Login</h1>
+
+<form method="post">
+    <div asp-validation-summary="All"></div>
+    @Html.AntiForgeryToken()
+    <div>
+        <label asp-for="Email">Email</label>
+        <input asp-for="Email" />
+    </div>
+    
+    <div>
+        <label asp-for="Password">Password</label>
+        <input asp-for="Password" type="password"/>
+    </div>
+
+    <button type="submit">Login</button>
+</form>
+
+
+

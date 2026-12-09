@@ -12,6 +12,16 @@ logger.Info("start AuthService");
 try
 {
     var builder = WebApplication.CreateBuilder(args);
+    
+    var gatewayUrl = builder.Configuration["GatewayUrl"] ??
+                     "http://fitGateway:4000";
+
+    builder.Services.AddHttpClient("FitLifeGateway", client =>
+    {
+        client.BaseAddress = new Uri(gatewayUrl);
+        client.DefaultRequestHeaders.Add(
+            "Accept", "application/json");
+    });
 
     string mySecret = builder.Configuration["Secret"] ?? "none";
     string myIssuer = builder.Configuration["Issuer"] ?? "none";
@@ -32,8 +42,10 @@ try
                     new SymmetricSecurityKey(Encoding.UTF8.GetBytes(mySecret))
             };
         });
-
+    
+    
     // Add services to the container.
+    builder.Services.AddRazorPages();
     builder.Services.AddControllers();
     builder.Services.AddHttpClient();
     builder.Services.AddOpenApi();
@@ -58,6 +70,9 @@ try
     app.UseAuthorization();
 
     app.MapControllers();
+    
+    app.UseStaticFiles();
+    app.MapRazorPages();
 
     app.Run();
 }
