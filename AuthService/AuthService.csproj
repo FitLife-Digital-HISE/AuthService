@@ -32,4 +32,10 @@
     <PackageReference Include="VaultSharp" Version="1.17.5.1" />
   </ItemGroup>
 
+    <ItemGroup>
+        <None Update="NLog.config">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+
 </Project>
