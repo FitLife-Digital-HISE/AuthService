@@ -33,7 +33,7 @@ public class AuthController : ControllerBase
 
     }
 
-    private string GenerateJwtToken(string username, string role)
+    private string GenerateJwtToken(int userId, string username, string role)
     {
         var securityKey =
             new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Secret"]));
@@ -41,6 +41,7 @@ public class AuthController : ControllerBase
             new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
         var claims = new[]
         {
+            new Claim("UserId", userId.ToString()),
             new Claim(ClaimTypes.NameIdentifier, username), //et nøgle/værdi-par med oplysninger om brugeren, som bliver en del af tokenets payload
             //man kan også tilføje flere clains som fx rolle: ClaimsTypes.Role
             new Claim(ClaimTypes.Role, role)
@@ -102,7 +103,7 @@ public class AuthController : ControllerBase
             
             return Unauthorized();
         }
-        var token = GenerateJwtToken(user.Email, user.Role);
+        var token = GenerateJwtToken(user.Id, user.Email, user.Role);
         
         _logger.LogInformation("Login successful for user: {Email}", loginRequest.Email);
         
