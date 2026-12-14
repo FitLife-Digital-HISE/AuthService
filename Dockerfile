@@ -13,11 +13,9 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Trust Vault certificate
-COPY cert.pem /usr/local/share/ca-certificates/vault.crt
-RUN update-ca-certificates
+
 
 COPY --from=build /app .
 
 EXPOSE 8080
-ENTRYPOINT ["dotnet", "AuthService.dll"]
+ENTRYPOINT ["sh", "-c", "update-ca-certificates && exec dotnet AuthService.dll"]
